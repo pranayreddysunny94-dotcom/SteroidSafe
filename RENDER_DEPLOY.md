@@ -33,7 +33,7 @@ git push origin main
 ### Backend (`steroidsafe-backend`)
 | Key | Example Value |
 | --- | --- |
-| `DB_URL` | `jdbc:mysql://<HOST>:<PORT>/steroidsafe?useSSL=true&requireSSL=true&serverTimezone=UTC` |
+| `DB_URL` | `jdbc:mysql://<HOST>:4000/steroidsafe?createDatabaseIfNotExist=true&useSSL=true&requireSSL=true&enabledTLSProtocols=TLSv1.2,TLSv1.3&serverTimezone=UTC` |
 | `DB_USERNAME` | your MySQL user |
 | `DB_PASSWORD` | your MySQL password |
 | `CORS_ALLOWED_ORIGINS` | `https://steroidsafe-frontend.onrender.com` *(exact frontend URL, no trailing slash)* |
