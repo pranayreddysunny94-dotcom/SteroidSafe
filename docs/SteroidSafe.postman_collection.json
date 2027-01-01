@@ -1,0 +1,176 @@
+{
+  "info": {
+    "name": "SteroidSafe Full-Stack API",
+    "description": "Postman collection covering Auth, User, Admin Verification, Quiz, Feedback, and Fitness CRUD endpoints. Postman stores the HttpOnly JWT cookie automatically after Login.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:9090/api" },
+    { "key": "userId", "value": "1" },
+    { "key": "planId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    },
+    {
+      "name": "Auth - Register User",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Priya Nair\",\n  \"email\": \"priya@example.com\",\n  \"password\": \"StrongPass1!\",\n  \"confirmPassword\": \"StrongPass1!\",\n  \"ageGroup\": \"18–24\",\n  \"occupation\": \"Student\",\n  \"city\": \"Pune\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/register"
+      }
+    },
+    {
+      "name": "Auth - Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"priya@example.com\",\n  \"password\": \"StrongPass1!\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "Auth - Me",
+      "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" }
+    },
+    {
+      "name": "Auth - Logout",
+      "request": { "method": "POST", "url": "{{baseUrl}}/auth/logout" }
+    },
+    {
+      "name": "User - Get Profile",
+      "request": { "method": "GET", "url": "{{baseUrl}}/users/profile" }
+    },
+    {
+      "name": "User - Update Profile",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Priya Nair\",\n  \"ageGroup\": \"18–24\",\n  \"occupation\": \"Athlete\",\n  \"city\": \"Mumbai\"\n}"
+        },
+        "url": "{{baseUrl}}/users/profile"
+      }
+    },
+    {
+      "name": "User - Verification Status",
+      "request": { "method": "GET", "url": "{{baseUrl}}/users/verification-status" }
+    },
+    {
+      "name": "Quiz - Get Questions (Beginner)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/quizzes/questions?difficulty=BEGINNER" }
+    },
+    {
+      "name": "Quiz - Submit Answers",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"difficulty\": \"BEGINNER\",\n  \"answers\": [\n    { \"questionId\": 1, \"selectedOption\": \"B\" }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/quizzes/submit"
+      }
+    },
+    {
+      "name": "Quiz - History",
+      "request": { "method": "GET", "url": "{{baseUrl}}/quizzes/history" }
+    },
+    {
+      "name": "Feedback - Submit",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"rating\": 5,\n  \"category\": \"Educational content\",\n  \"message\": \"Clear and helpful awareness experience.\"\n}"
+        },
+        "url": "{{baseUrl}}/feedback"
+      }
+    },
+    {
+      "name": "Feedback - My Submissions",
+      "request": { "method": "GET", "url": "{{baseUrl}}/feedback/my" }
+    },
+    {
+      "name": "Fitness - Create Plan",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"planName\": \"Weekly Strength & Mobility\",\n  \"activities\": [\n    { \"activityDay\": \"Monday\", \"activityName\": \"Full-Body Strength\", \"category\": \"Strength Training\", \"durationMinutes\": 45 }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/fitness/plans"
+      }
+    },
+    {
+      "name": "Fitness - List Plans",
+      "request": { "method": "GET", "url": "{{baseUrl}}/fitness/plans" }
+    },
+    {
+      "name": "Fitness - Update Plan",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"planName\": \"Updated Weekly Plan\",\n  \"activities\": [\n    { \"activityDay\": \"Tuesday\", \"activityName\": \"Brisk Walk\", \"category\": \"Cardio\", \"durationMinutes\": 35 }\n  ]\n}"
+        },
+        "url": "{{baseUrl}}/fitness/plans/{{planId}}"
+      }
+    },
+    {
+      "name": "Fitness - Delete Plan",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/fitness/plans/{{planId}}" }
+    },
+    {
+      "name": "Admin - Dashboard Stats",
+      "request": { "method": "GET", "url": "{{baseUrl}}/admin/dashboard" }
+    },
+    {
+      "name": "Admin - List Users",
+      "request": { "method": "GET", "url": "{{baseUrl}}/admin/users?search=&status=PENDING" }
+    },
+    {
+      "name": "Admin - Approve User",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{ \"reviewNote\": \"Approved after review.\" }" },
+        "url": "{{baseUrl}}/admin/users/{{userId}}/approve"
+      }
+    },
+    {
+      "name": "Admin - Reject User",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{ \"reviewNote\": \"Insufficient details provided.\" }" },
+        "url": "{{baseUrl}}/admin/users/{{userId}}/reject"
+      }
+    },
+    {
+      "name": "Admin - Verification History",
+      "request": { "method": "GET", "url": "{{baseUrl}}/admin/verification-history" }
+    },
+    {
+      "name": "Admin - All Feedback",
+      "request": { "method": "GET", "url": "{{baseUrl}}/admin/feedback" }
+    },
+    {
+      "name": "Admin - Quiz Statistics",
+      "request": { "method": "GET", "url": "{{baseUrl}}/admin/quizzes/statistics" }
+    }
+  ]
+}

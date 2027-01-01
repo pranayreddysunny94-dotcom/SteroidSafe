@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="shieldGrad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F3D2E" />
+      <stop offset="100%" stop-color="#0A6A4B" />
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="18" y1="20" x2="46" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6EE7B7" />
+      <stop offset="100%" stop-color="#10B981" />
+    </linearGradient>
+  </defs>
+  <path
+    d="M32 4L10 13.5V29.5C10 44.3 19.4 55.9 32 60C44.6 55.9 54 44.3 54 29.5V13.5L32 4Z"
+    fill="url(#shieldGrad)"
+  />
+  <path
+    d="M32 8.2L14 16V29.4C14 41.7 21.6 51.6 32 55.3C42.4 51.6 50 41.7 50 29.4V16L32 8.2Z"
+    stroke="#34D399"
+    stroke-opacity="0.35"
+    stroke-width="1.5"
+  />
+  <path
+    d="M17.5 33H24L27.5 23L32.2 41L36.5 28L39.5 33H46.5"
+    stroke="url(#accentGrad)"
+    stroke-width="3.6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

@@ -1,0 +1,26 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:steroidsafe_test;MODE=MySQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+
+app:
+  jwt:
+    secret: test-only-secret-key-for-automated-integration-tests-123456
+    expiration-ms: 3600000
+    cookie-name: steroidsafe_token
+    cookie-secure: false
+    cookie-same-site: Lax
+  cors:
+    allowed-origins: http://localhost:5173
+  initial-admin:
+    name: Test Admin
+    email: admin@steroidsafe.test
+    password: AdminTestPassword123!

@@ -1,0 +1,163 @@
+/* ==========================================================================
+   SteroidSafe Responsive Breakpoints
+   ========================================================================== */
+
+@media (max-width: 1260px) {
+  .nav-links {
+    display: none;
+  }
+
+  .mobile-menu-btn {
+    display: inline-flex;
+  }
+
+  .grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 992px) {
+  :root {
+    --section-py: 68px;
+  }
+
+  .hero-grid,
+  .split-grid,
+  .risk-explorer-grid,
+  .planner-layout,
+  .feedback-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .body-map-card {
+    position: static;
+  }
+
+  .hero-float-card {
+    left: 16px;
+    bottom: 16px;
+  }
+
+  .grid-3,
+  .glossary-grid,
+  .quiz-level-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .cta-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 38px 32px;
+  }
+}
+
+@media (max-width: 680px) {
+  :root {
+    --section-py: 52px;
+    --header-height: 68px;
+  }
+
+  .container {
+    padding: 0 16px;
+  }
+
+  .grid-2,
+  .grid-3,
+  .grid-4,
+  .glossary-grid,
+  .quiz-level-grid,
+  .mf-choice-grid,
+  .risk-effects-grid,
+  .dodont-grid,
+  .search-results-grid,
+  .footer-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero {
+    padding: 44px 0 56px;
+  }
+
+  .hero-float-card {
+    position: static;
+    margin-top: 14px;
+    max-width: 100%;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+  }
+
+  .mf-card,
+  .risk-detail-card {
+    padding: 22px;
+  }
+
+  .cta-banner {
+    padding: 30px 22px;
+  }
+
+  .cta-banner-actions {
+    width: 100%;
+  }
+
+  .cta-banner-actions .btn {
+    width: 100%;
+  }
+
+  .risk-nav-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .gf-config-box {
+    grid-template-columns: 1fr;
+  }
+
+  .gf-header-top {
+    flex-direction: column;
+  }
+
+  .gf-q-options {
+    margin-left: 0;
+  }
+
+  .gf-iframe {
+    min-height: 620px;
+    height: 620px;
+  }
+
+  .profile-meta-list,
+  .module-progress-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-card {
+    padding: 24px 20px;
+  }
+
+  .nav-auth-btn span {
+    display: none;
+  }
+
+  .nav-auth-btn {
+    padding: 9px;
+  }
+
+  .brand-sub {
+    display: none;
+  }
+}

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 56" fill="none">
+  <defs>
+    <linearGradient id="lgShield" x1="6" y1="4" x2="48" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F3D2E" />
+      <stop offset="100%" stop-color="#0A6A4B" />
+    </linearGradient>
+  </defs>
+  <path
+    d="M27 3L7 11.5V26.5C7 39.8 15.5 50.2 27 54C38.5 50.2 47 39.8 47 26.5V11.5L27 3Z"
+    fill="url(#lgShield)"
+  />
+  <path
+    d="M27 7L10.8 13.8V26.4C10.8 37.3 17.6 46.1 27 49.5C36.4 46.1 43.2 37.3 43.2 26.4V13.8L27 7Z"
+    stroke="#34D399"
+    stroke-opacity="0.4"
+    stroke-width="1.2"
+  />
+  <path
+    d="M14 29H20L23 20.5L27.2 36L31 25L33.6 29H40"
+    stroke="#34D399"
+    stroke-width="3"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <text x="58" y="34" font-family="Plus Jakarta Sans, Inter, sans-serif" font-size="24" font-weight="800" fill="#0F3D2E" letter-spacing="-0.03em">
+    Steroid<tspan fill="#059669">Safe</tspan>
+  </text>
+  <text x="59" y="46" font-family="Inter, sans-serif" font-size="8.5" font-weight="600" fill="#52655D" letter-spacing="0.08em">
+    AWARENESS &amp; SAFE FITNESS
+  </text>
+</svg>
