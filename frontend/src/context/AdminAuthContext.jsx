@@ -9,23 +9,15 @@ import {
 } from '../utils/authUtils';
 
 /**
- * Separate frontend-only Admin Authentication Context.
- *
- * SECURITY NOTICE:
- * Completely separate from normal user AuthContext, yet STILL strictly a
- * browser-local demonstration. Real admin verification requires a secure
- * backend server, role-based access control, strong password hashing, and
- * a shared database.
+ * Separate browser-local Admin Demonstration Context.
+ * Stores a salted SHA-256 hash in LocalStorage (never plain text).
+ * Clearly NOT real security and cannot review registrations from other devices.
  */
 const AdminAuthContext = createContext(null);
 
 function sanitizeAdmin(record) {
   if (!record) return null;
-  return {
-    name: record.name,
-    email: record.email,
-    createdAt: record.createdAt,
-  };
+  return { name: record.name, email: record.email, createdAt: record.createdAt };
 }
 
 export function AdminAuthProvider({ children }) {
@@ -51,12 +43,10 @@ export function AdminAuthProvider({ children }) {
     const cleanEmail = normalizeEmail(email);
 
     if (!EMAIL_REGEX.test(cleanEmail)) {
-      return { ok: false, error: 'Please enter a valid admin email address.' };
+      return { ok: false, error: 'Please enter a valid email address.' };
     }
     const pwErr = validatePassword(password);
-    if (pwErr) {
-      return { ok: false, error: pwErr };
-    }
+    if (pwErr) return { ok: false, error: pwErr };
     if (password !== confirmPassword) {
       return { ok: false, error: 'Passwords do not match.' };
     }
@@ -72,11 +62,7 @@ export function AdminAuthProvider({ children }) {
     };
 
     writeStorage(STORAGE_KEYS.ADMIN_ACCOUNT, account);
-    writeStorage(STORAGE_KEYS.ADMIN_SESSION, {
-      email: cleanEmail,
-      role: 'demo-admin',
-      createdAt: new Date().toISOString(),
-    });
+    writeStorage(STORAGE_KEYS.ADMIN_SESSION, { email: cleanEmail, createdAt: new Date().toISOString() });
     setHasAdminAccount(true);
     const safe = sanitizeAdmin(account);
     setAdmin(safe);
@@ -85,35 +71,19 @@ export function AdminAuthProvider({ children }) {
 
   const loginAdmin = useCallback(async ({ email, password }) => {
     const cleanEmail = normalizeEmail(email);
-    if (!EMAIL_REGEX.test(cleanEmail)) {
-      return { ok: false, error: 'Please enter a valid email address.' };
-    }
-    if (!password) {
-      return { ok: false, error: 'Please enter the demo admin password.' };
-    }
-
     const account = readStorage(STORAGE_KEYS.ADMIN_ACCOUNT, null);
     if (!account) {
-      return {
-        ok: false,
-        error: 'No local demo admin has been set up in this browser yet.',
-      };
+      return { ok: false, error: 'No local demo admin exists in this browser yet.' };
     }
-
     if (account.email !== cleanEmail) {
-      return { ok: false, error: 'Invalid demo admin credentials.' };
+      return { ok: false, error: 'Invalid demo admin email or password.' };
+    }
+    const hash = await hashPassword(password, account.salt);
+    if (hash !== account.passwordHash) {
+      return { ok: false, error: 'Invalid demo admin email or password.' };
     }
 
-    const computed = await hashPassword(password, account.salt);
-    if (computed !== account.passwordHash) {
-      return { ok: false, error: 'Invalid demo admin credentials.' };
-    }
-
-    writeStorage(STORAGE_KEYS.ADMIN_SESSION, {
-      email: account.email,
-      role: 'demo-admin',
-      createdAt: new Date().toISOString(),
-    });
+    writeStorage(STORAGE_KEYS.ADMIN_SESSION, { email: account.email, createdAt: new Date().toISOString() });
     const safe = sanitizeAdmin(account);
     setAdmin(safe);
     return { ok: true, admin: safe };
@@ -142,15 +112,7 @@ export function AdminAuthProvider({ children }) {
       logoutAdmin,
       resetLocalAdmin,
     }),
-    [
-      admin,
-      hasAdminAccount,
-      initializing,
-      setupAdminAccount,
-      loginAdmin,
-      logoutAdmin,
-      resetLocalAdmin,
-    ]
+    [admin, hasAdminAccount, initializing, setupAdminAccount, loginAdmin, logoutAdmin, resetLocalAdmin]
   );
 
   return <AdminAuthContext.Provider value={value}>{children}</AdminAuthContext.Provider>;
@@ -158,8 +120,6 @@ export function AdminAuthProvider({ children }) {
 
 export function useAdminAuth() {
   const ctx = useContext(AdminAuthContext);
-  if (!ctx) {
-    throw new Error('useAdminAuth must be used inside an AdminAuthProvider.');
-  }
+  if (!ctx) throw new Error('useAdminAuth must be used inside an AdminAuthProvider.');
   return ctx;
 }

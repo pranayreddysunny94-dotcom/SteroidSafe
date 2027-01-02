@@ -13,55 +13,46 @@ export default function Footer() {
               <BrandLogo light />
             </Link>
             <p className="footer-tagline">
-              An interactive digital health-awareness platform promoting informed fitness decisions
-              and evidence-based education about anabolic steroid misuse.
+              Educational web platform raising awareness about anabolic steroid misuse and promoting
+              safe, sustainable fitness practices.
             </p>
             <p className="footer-motto">&ldquo;Train Smart. Stay Strong. Protect Your Health.&rdquo;</p>
           </div>
 
           <div>
-            <h4>Explore</h4>
+            <h4>Modules</h4>
             <ul className="footer-links">
-              <li><Link to="/about">About Steroid Abuse</Link></li>
-              <li><Link to="/health-risks">Health Risk Explorer</Link></li>
-              <li><Link to="/causes">Causes &amp; Risk Factors</Link></li>
-              <li><Link to="/myth-fact">Myth vs Fact</Link></li>
-              <li><Link to="/safe-fitness">Safe Fitness Planner</Link></li>
+              <li><Link to="/">Home &amp; Awareness</Link></li>
+              <li><Link to="/health-risks">Health Risks</Link></li>
+              <li><Link to="/quiz">Awareness Quiz</Link></li>
+              <li><Link to="/safe-fitness">Safe Fitness</Link></li>
             </ul>
           </div>
 
           <div>
-            <h4>Interactive &amp; Forms</h4>
+            <h4>Accounts &amp; Forms</h4>
             <ul className="footer-links">
-              <li><Link to="/quiz">Awareness Quiz</Link></li>
-              <li><Link to="/resources">Knowledge Centre</Link></li>
-              <li><Link to="/participate">Participate (Google Forms)</Link></li>
-              <li><Link to="/participate/survey">Awareness Survey</Link></li>
-              <li><Link to="/participate/register">User Registration</Link></li>
-              <li><Link to="/participate/feedback">Official Feedback Form</Link></li>
-              <li><Link to="/dashboard">Awareness Dashboard</Link></li>
-              <li><Link to="/login">Demo Login</Link></li>
-              <li><Link to="/register">Demo Registration</Link></li>
+              <li><Link to="/register">Register</Link></li>
+              <li><Link to="/login">User Login</Link></li>
               <li><Link to="/account">User Dashboard</Link></li>
-              <li><Link to="/admin/login">Admin Verification (Demo)</Link></li>
-              <li><Link to="/project-info">Project Information</Link></li>
+              <li><Link to="/admin/login">Admin Verification</Link></li>
+              <li><Link to="/participate">Google Forms Hub</Link></li>
             </ul>
           </div>
 
           <div>
             <h4>Educational Disclaimer</h4>
             <div className="footer-disclaimer-box">
-              SteroidSafe is intended strictly for educational awareness. It does not diagnose
-              medical conditions, prescribe treatments, recommend steroid use, or replace guidance
-              from qualified healthcare professionals. All interactive data is stored locally in
-              your browser only.
+              SteroidSafe is strictly for educational awareness and academic demonstration. It does
+              not diagnose medical conditions, prescribe diets or medications, recommend steroid
+              use, or replace qualified healthcare professionals.
             </div>
           </div>
         </div>
 
         <div className="footer-bottom">
-          <span>&copy; {year} SteroidSafe. Built for educational awareness &amp; academic demonstration.</span>
-          <span>Frontend-only • Browser LocalStorage • Zero external tracking</span>
+          <span>&copy; {year} SteroidSafe • Steroid Abuse Awareness &amp; Safe Fitness Platform</span>
+          <span>React + Vite + LocalStorage Demo + Google Forms</span>
         </div>
       </div>
     </footer>

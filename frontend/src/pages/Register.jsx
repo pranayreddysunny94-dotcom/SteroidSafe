@@ -9,7 +9,7 @@ import {
   Lock,
   Mail,
   MapPin,
-  ShieldCheck,
+  ShieldAlert,
   User,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -23,7 +23,7 @@ import Button from '../components/Button';
 import BrandLogo from '../components/BrandLogo';
 
 export default function Register() {
-  const { isAuthenticated, isAdmin, register } = useAuth();
+  const { isAuthenticated, register } = useAuth();
   const navigate = useNavigate();
 
   const [fullName, setFullName] = useState('');
@@ -40,7 +40,7 @@ export default function Register() {
   const [submitting, setSubmitting] = useState(false);
 
   if (isAuthenticated) {
-    return <Navigate to={isAdmin ? '/admin/dashboard' : '/account'} replace />;
+    return <Navigate to="/account" replace />;
   }
 
   const strength = evaluatePasswordStrength(password);
@@ -50,7 +50,7 @@ export default function Register() {
     setError('');
 
     if (fullName.trim().length < 2) {
-      setError('Please enter your full name (at least 2 characters).');
+      setError('Full name must be at least 2 characters.');
       return;
     }
     if (!EMAIL_REGEX.test(email.trim().toLowerCase())) {
@@ -71,7 +71,7 @@ export default function Register() {
       return;
     }
     if (!acceptedTerms) {
-      setError('Please accept the terms and privacy notice to continue.');
+      setError('Please confirm the demo privacy notice to continue.');
       return;
     }
 
@@ -90,7 +90,7 @@ export default function Register() {
         setError(result.error);
         return;
       }
-      toast.success(`Account created! Welcome, ${result.user.fullName}.`);
+      toast.success(`Demo account created! Welcome, ${result.user.fullName}.`);
       navigate('/account', { replace: true });
     } finally {
       setSubmitting(false);
@@ -100,19 +100,26 @@ export default function Register() {
   return (
     <section className="auth-page">
       <div className="container auth-container">
-        <div className="card auth-card" style={{ maxWidth: 560 }}>
+        <div className="card auth-card" style={{ maxWidth: 540 }}>
           <div className="auth-card-head">
-            <Link to="/" aria-label="SteroidSafe Home" style={{ display: 'inline-flex', marginBottom: 18 }}>
+            <Link to="/" aria-label="SteroidSafe Home" style={{ display: 'inline-flex', marginBottom: 14 }}>
               <BrandLogo />
             </Link>
-            <span className="badge badge-mint" style={{ marginBottom: 12 }}>
-              <ShieldCheck size={13} aria-hidden="true" />
-              Website Registration (MySQL)
+            <span className="badge badge-warning" style={{ marginBottom: 12 }}>
+              Frontend-Only Demo Registration
             </span>
-            <h1>Create your SteroidSafe account</h1>
+            <h1>Create a demo account</h1>
             <p>
-              Register for the platform to save quiz scores, manage fitness plans, and track
-              verification status. (Separate from the Google Forms registration hub.)
+              Saved locally in this browser for academic demonstration (separate from Google Forms).
+            </p>
+          </div>
+
+          <div className="disclaimer-banner warning" style={{ marginBottom: 20 }}>
+            <ShieldAlert size={18} aria-hidden="true" />
+            <p>
+              <strong>Not real secure accounts:</strong> No backend or database is used. Passwords
+              are salted SHA-256 hashes (never plain text). Do not reuse real passwords or submit
+              sensitive medical details.
             </p>
           </div>
 
@@ -125,17 +132,14 @@ export default function Register() {
 
           <form onSubmit={handleSubmit} noValidate>
             <div className="form-group">
-              <label className="form-label" htmlFor="reg-name">
-                Full Name *
-              </label>
+              <label className="form-label" htmlFor="reg-name">Full Name *</label>
               <div className="input-icon-wrap">
                 <User size={18} className="input-icon-left" aria-hidden="true" />
                 <input
                   id="reg-name"
                   type="text"
                   className="form-control with-left-icon"
-                  placeholder="Priya Nair"
-                  autoComplete="name"
+                  placeholder="Alex Jordan"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   maxLength={100}
@@ -145,9 +149,7 @@ export default function Register() {
             </div>
 
             <div className="form-group">
-              <label className="form-label" htmlFor="reg-email">
-                Email Address *
-              </label>
+              <label className="form-label" htmlFor="reg-email">Email Address *</label>
               <div className="input-icon-wrap">
                 <Mail size={18} className="input-icon-left" aria-hidden="true" />
                 <input
@@ -155,7 +157,6 @@ export default function Register() {
                   type="email"
                   className="form-control with-left-icon"
                   placeholder="you@example.com"
-                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -165,49 +166,28 @@ export default function Register() {
 
             <div className="grid-2" style={{ gap: 14 }}>
               <div className="form-group">
-                <label className="form-label" htmlFor="reg-age">
-                  Age Group *
-                </label>
-                <select
-                  id="reg-age"
-                  className="form-control"
-                  value={ageGroup}
-                  onChange={(e) => setAgeGroup(e.target.value)}
-                >
-                  {AGE_GROUPS.map((g) => (
-                    <option key={g} value={g}>{g}</option>
-                  ))}
+                <label className="form-label" htmlFor="reg-age">Age Group *</label>
+                <select id="reg-age" className="form-control" value={ageGroup} onChange={(e) => setAgeGroup(e.target.value)}>
+                  {AGE_GROUPS.map((g) => <option key={g} value={g}>{g}</option>)}
                 </select>
               </div>
-
               <div className="form-group">
-                <label className="form-label" htmlFor="reg-occ">
-                  Occupation *
-                </label>
-                <select
-                  id="reg-occ"
-                  className="form-control"
-                  value={occupation}
-                  onChange={(e) => setOccupation(e.target.value)}
-                >
-                  {OCCUPATIONS.map((o) => (
-                    <option key={o} value={o}>{o}</option>
-                  ))}
+                <label className="form-label" htmlFor="reg-occ">Occupation *</label>
+                <select id="reg-occ" className="form-control" value={occupation} onChange={(e) => setOccupation(e.target.value)}>
+                  {OCCUPATIONS.map((o) => <option key={o} value={o}>{o}</option>)}
                 </select>
               </div>
             </div>
 
             <div className="form-group">
-              <label className="form-label" htmlFor="reg-city">
-                City *
-              </label>
+              <label className="form-label" htmlFor="reg-city">City *</label>
               <div className="input-icon-wrap">
                 <MapPin size={18} className="input-icon-left" aria-hidden="true" />
                 <input
                   id="reg-city"
                   type="text"
                   className="form-control with-left-icon"
-                  placeholder="e.g., Pune"
+                  placeholder="e.g., Hyderabad"
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
                   maxLength={80}
@@ -217,9 +197,7 @@ export default function Register() {
             </div>
 
             <div className="form-group">
-              <label className="form-label" htmlFor="reg-password">
-                Password *
-              </label>
+              <label className="form-label" htmlFor="reg-password">Password *</label>
               <div className="input-icon-wrap">
                 <Lock size={18} className="input-icon-left" aria-hidden="true" />
                 <input
@@ -227,91 +205,60 @@ export default function Register() {
                   type={showPassword ? 'text' : 'password'}
                   className="form-control with-left-icon with-right-icon"
                   placeholder="Min 8 chars with letter & number"
-                  autoComplete="new-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
                 />
-                <button
-                  type="button"
-                  className="input-icon-right"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                >
+                <button type="button" className="input-icon-right" onClick={() => setShowPassword((prev) => !prev)} aria-label="Toggle password">
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
               {password && (
                 <div className="pw-strength">
                   <div className="pw-strength-track">
-                    <div
-                      className={`pw-strength-fill tone-${strength.tone}`}
-                      style={{ width: `${strength.score}%` }}
-                    />
+                    <div className={`pw-strength-fill tone-${strength.tone}`} style={{ width: `${strength.score}%` }} />
                   </div>
-                  <span className={`pw-strength-label tone-${strength.tone}`}>
-                    {strength.label}
-                  </span>
+                  <span className={`pw-strength-label tone-${strength.tone}`}>{strength.label}</span>
                 </div>
               )}
             </div>
 
             <div className="form-group">
-              <label className="form-label" htmlFor="reg-confirm">
-                Confirm Password *
-              </label>
+              <label className="form-label" htmlFor="reg-confirm">Confirm Password *</label>
               <div className="input-icon-wrap">
                 <Lock size={18} className="input-icon-left" aria-hidden="true" />
                 <input
                   id="reg-confirm"
                   type={showConfirm ? 'text' : 'password'}
                   className="form-control with-left-icon with-right-icon"
-                  placeholder="Re-enter your password"
-                  autoComplete="new-password"
+                  placeholder="Re-enter password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   required
                 />
-                <button
-                  type="button"
-                  className="input-icon-right"
-                  onClick={() => setShowConfirm((prev) => !prev)}
-                  aria-label={showConfirm ? 'Hide confirm password' : 'Show confirm password'}
-                >
+                <button type="button" className="input-icon-right" onClick={() => setShowConfirm((prev) => !prev)} aria-label="Toggle confirm password">
                   {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
             </div>
 
             <label className="auth-checkbox" style={{ marginBottom: 18 }}>
-              <input
-                type="checkbox"
-                checked={acceptedTerms}
-                onChange={(e) => setAcceptedTerms(e.target.checked)}
-              />
+              <input type="checkbox" checked={acceptedTerms} onChange={(e) => setAcceptedTerms(e.target.checked)} />
               <span>
-                I understand SteroidSafe is an educational awareness platform, agree to the privacy
-                notice, and will not submit sensitive medical records.
+                I understand this is a browser-local demonstration only and will not use a real
+                password or submit sensitive medical details.
               </span>
             </label>
 
-            <Button
-              type="submit"
-              variant="primary"
-              size="lg"
-              disabled={submitting}
-              style={{ width: '100%' }}
-            >
-              {submitting ? 'Creating Account...' : 'Create Account'}
-              <ArrowRight size={17} aria-hidden="true" />
+            <Button type="submit" variant="primary" size="lg" disabled={submitting} style={{ width: '100%' }}>
+              {submitting ? 'Creating Account...' : 'Create Demo Account'}
+              <ArrowRight size={17} />
             </Button>
           </form>
 
           <p className="auth-footer-text">
-            Already registered?{' '}
-            <Link to="/login" className="auth-link">
-              Sign in here
-            </Link>
+            Already have a demo account?{' '}
+            <Link to="/login" className="auth-link">Sign in</Link>
           </p>
         </div>
       </div>

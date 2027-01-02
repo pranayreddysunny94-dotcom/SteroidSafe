@@ -1,113 +1,55 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import {
   ArrowRight,
   Award,
-  BookOpenCheck,
-  CalendarDays,
   CheckCircle2,
-  ClipboardCheck,
   ClipboardList,
   LogOut,
-  MessageSquare,
   Settings,
+  ShieldAlert,
   ShieldCheck,
-  TrendingUp,
   User,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { STORAGE_KEYS, trackVisitedModule } from '../utils/storage';
-import { fetchVerificationStatus } from '../api/userApi';
-import { fetchQuizHistory } from '../api/quizApi';
-import { fetchFitnessPlans } from '../api/fitnessApi';
-import { fetchMyFeedback } from '../api/feedbackApi';
+import { STORAGE_KEYS } from '../utils/storage';
+import { REGISTRATION_STATUS } from '../utils/registrationUtils';
 import { formatShortDate } from '../utils/quizUtils';
 import StatCard from '../components/StatCard';
-import ProgressBar from '../components/ProgressBar';
 import Button from '../components/Button';
 
-const AWARENESS_MODULES = [
-  { slug: 'about', label: 'About Steroids', to: '/about' },
-  { slug: 'health-risks', label: 'Health Risk Explorer', to: '/health-risks' },
-  { slug: 'causes', label: 'Causes & Risk Factors', to: '/causes' },
-  { slug: 'myth-fact', label: 'Myth vs Fact', to: '/myth-fact' },
-  { slug: 'quiz', label: 'Awareness Quiz', to: '/quiz' },
-  { slug: 'safe-fitness', label: 'Safe Fitness Planner', to: '/safe-fitness' },
-  { slug: 'resources', label: 'Knowledge Centre', to: '/resources' },
-  { slug: 'participate', label: 'Google Forms Hub', to: '/participate' },
-];
-
 const STATUS_BADGE = {
-  PENDING: 'warning',
-  APPROVED: 'success',
-  REJECTED: 'danger',
+  [REGISTRATION_STATUS.PENDING]: 'warning',
+  [REGISTRATION_STATUS.APPROVED]: 'success',
+  [REGISTRATION_STATUS.REJECTED]: 'danger',
 };
 
 export default function UserDashboard() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
-  const [userProgress] = useLocalStorage(STORAGE_KEYS.USER_PROGRESS, { visitedModules: [] });
-  const [verification, setVerification] = useState(null);
-  const [quizHistory, setQuizHistory] = useState([]);
-  const [plans, setPlans] = useState([]);
-  const [feedbackList, setFeedbackList] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [quizHistory] = useLocalStorage(STORAGE_KEYS.QUIZ_HISTORY, []);
+  const [registrations] = useLocalStorage(STORAGE_KEYS.REGISTRATIONS, []);
 
-  useEffect(() => {
-    trackVisitedModule('account');
-    let active = true;
-    (async () => {
-      try {
-        const [vStatus, qHist, fPlans, myFb] = await Promise.all([
-          fetchVerificationStatus(),
-          fetchQuizHistory(),
-          fetchFitnessPlans(),
-          fetchMyFeedback(),
-        ]);
-        if (!active) return;
-        setVerification(vStatus);
-        setQuizHistory(qHist);
-        setPlans(fPlans);
-        setFeedbackList(myFb);
-      } catch {
-        // Gracefully show whatever is available
-      } finally {
-        if (active) setLoading(false);
-      }
-    })();
-    return () => { active = false; };
-  }, []);
+  const userReg = useMemo(() => {
+    const list = Array.isArray(registrations) ? registrations : [];
+    return list.find((r) => r.userId === user?.id || r.email === user?.email) || null;
+  }, [registrations, user]);
 
-  const quizStats = useMemo(() => {
-    const attempts = quizHistory.length;
-    const avg =
-      attempts > 0
-        ? Math.round(quizHistory.reduce((sum, q) => sum + q.scorePercentage, 0) / attempts)
-        : 0;
-    const highest = attempts > 0 ? Math.max(...quizHistory.map((q) => q.scorePercentage)) : 0;
-    return { attempts, avg, highest };
-  }, [quizHistory]);
+  const historyList = Array.isArray(quizHistory) ? quizHistory : [];
+  const attempts = historyList.length;
+  const bestScore =
+    attempts > 0
+      ? Math.max(...historyList.map((q) => q.scorePercentage ?? q.percentage ?? 0))
+      : null;
 
-  const totalActivities = useMemo(
-    () => plans.reduce((sum, p) => sum + (p.activities?.length || 0), 0),
-    [plans]
-  );
+  const currentStatus = userReg?.status || REGISTRATION_STATUS.PENDING;
 
-  const visitedSet = useMemo(
-    () => new Set(userProgress?.visitedModules || []),
-    [userProgress]
-  );
-  const completedModules = AWARENESS_MODULES.filter((m) => visitedSet.has(m.slug)).length;
-  const learningPercent = Math.round((completedModules / AWARENESS_MODULES.length) * 100);
-
-  const currentStatus = verification?.verificationStatus || user?.verificationStatus || 'PENDING';
-
-  const handleLogout = async () => {
-    await logout();
-    toast.info('Logged out successfully.');
+  const handleLogout = () => {
+    logout();
+    toast.info('Logged out of local demo session.');
     navigate('/login', { replace: true });
   };
 
@@ -119,21 +61,18 @@ export default function UserDashboard() {
             <div className="page-hero-inner">
               <span className="eyebrow">
                 <User size={14} aria-hidden="true" />
-                User Dashboard
+                Module 5 • Local Demo Dashboard
               </span>
-              <h1>Welcome back, {user?.fullName}</h1>
-              <p>
-                Live account overview connected to Spring Boot &amp; MySQL — profile, verification
-                status, quiz history, fitness plans, and feedback submissions.
-              </p>
+              <h1>Welcome, {user?.fullName || user?.name}</h1>
+              <p>View your demo profile, local verification status, and quiz history in this browser.</p>
             </div>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               <Button to="/profile" variant="secondary" size="sm">
-                <Settings size={15} aria-hidden="true" />
+                <Settings size={15} />
                 Edit Profile
               </Button>
               <Button variant="danger-ghost" size="sm" onClick={handleLogout}>
-                <LogOut size={15} aria-hidden="true" />
+                <LogOut size={15} />
                 Logout
               </Button>
             </div>
@@ -143,177 +82,99 @@ export default function UserDashboard() {
 
       <section className="section section-alt">
         <div className="container">
-          {loading && (
-            <p style={{ color: 'var(--text-muted)', marginBottom: 16 }}>
-              Loading your dashboard from server&hellip;
+          <div className="disclaimer-banner warning" style={{ marginBottom: 24 }}>
+            <ShieldAlert size={19} />
+            <p>
+              <strong>Frontend-Only Demo:</strong> This account, verification status, and quiz
+              history are stored exclusively in this browser&rsquo;s <code>LocalStorage</code> — not
+              on a backend server.
             </p>
-          )}
+          </div>
 
-          <div className="grid-4">
+          <div className="grid-3">
             <StatCard
-              label="Quiz Attempts"
-              value={quizStats.attempts}
-              sub="Saved in MySQL"
-              icon={ClipboardCheck}
+              label="Verification Status"
+              value={currentStatus}
+              sub={userReg?.registrationId || 'Local demo record'}
+              icon={ShieldCheck}
             />
+            <StatCard label="Quiz Attempts" value={attempts} sub="This browser" icon={Award} />
             <StatCard
-              label="Average / Highest"
-              value={quizStats.attempts > 0 ? `${quizStats.avg}%` : '—'}
-              sub={quizStats.attempts > 0 ? `Best: ${quizStats.highest}%` : 'Take a quiz'}
-              icon={TrendingUp}
-            />
-            <StatCard
-              label="Awareness Progress"
-              value={`${learningPercent}%`}
-              sub={`${completedModules} of ${AWARENESS_MODULES.length} modules visited`}
-              icon={BookOpenCheck}
-            />
-            <StatCard
-              label="Fitness Activities"
-              value={totalActivities}
-              sub={`${plans.length} saved ${plans.length === 1 ? 'plan' : 'plans'}`}
-              icon={CalendarDays}
+              label="Highest Score"
+              value={bestScore !== null ? `${bestScore}%` : '—'}
+              sub={attempts > 0 ? 'From local history' : 'Take the 10-question quiz'}
+              icon={CheckCircle2}
             />
           </div>
 
-          <div className="grid-2" style={{ marginTop: 28, alignItems: 'start' }}>
-            {/* Profile Details */}
+          <div className="grid-2" style={{ marginTop: 26, alignItems: 'start' }}>
             <div className="card">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-                <h2 style={{ fontSize: '1.25rem' }}>Profile Details</h2>
+                <h2 style={{ fontSize: '1.25rem' }}>Account Details</h2>
                 <span className={`badge badge-${STATUS_BADGE[currentStatus] || 'warning'}`}>
-                  <ShieldCheck size={12} aria-hidden="true" />
                   {currentStatus}
                 </span>
               </div>
               <div className="profile-meta-list">
-                <div><span>Full Name</span><strong>{user?.fullName}</strong></div>
+                <div><span>Full Name</span><strong>{user?.fullName || user?.name}</strong></div>
                 <div><span>Email</span><strong>{user?.email}</strong></div>
-                <div><span>Age Group</span><strong>{user?.ageGroup}</strong></div>
-                <div><span>Occupation</span><strong>{user?.occupation}</strong></div>
-                <div><span>City</span><strong>{user?.city}</strong></div>
-                <div><span>Member Since</span><strong>{formatShortDate(user?.createdAt)}</strong></div>
+                <div><span>Age Group</span><strong>{user?.ageGroup || 'Not specified'}</strong></div>
+                <div><span>Occupation</span><strong>{user?.occupation || 'Not specified'}</strong></div>
+                <div><span>City</span><strong>{user?.city || 'Not specified'}</strong></div>
+                <div><span>Created</span><strong>{formatShortDate(user?.createdAt)}</strong></div>
               </div>
 
-              {verification?.latestReviewNote && (
+              {userReg?.reviewNote && (
                 <div className="disclaimer-banner mint" style={{ marginTop: 16 }}>
-                  <CheckCircle2 size={17} aria-hidden="true" />
+                  <CheckCircle2 size={17} />
                   <p>
-                    <strong>Admin Review Note:</strong> {verification.latestReviewNote}
+                    <strong>Local Demo Review Note:</strong> {userReg.reviewNote}
                   </p>
                 </div>
               )}
 
               <div style={{ marginTop: 18, display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                 <Button to="/profile" variant="primary" size="sm">
-                  Edit Profile
-                  <ArrowRight size={15} />
+                  Edit Profile <ArrowRight size={15} />
                 </Button>
                 <Button to="/participate" variant="secondary" size="sm">
                   <ClipboardList size={15} />
-                  Google Forms Hub
+                  Google Forms
                 </Button>
               </div>
             </div>
 
-            {/* Awareness Progress */}
             <div className="card">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                <h2 style={{ fontSize: '1.25rem' }}>Awareness Learning Progress</h2>
-                <span className="badge badge-success">{learningPercent}%</span>
-              </div>
-              <ProgressBar value={learningPercent} label="Learning progress" />
-              <div className="module-progress-grid">
-                {AWARENESS_MODULES.map((mod) => (
-                  <Link
-                    key={mod.slug}
-                    to={mod.to}
-                    className={`module-progress-chip${visitedSet.has(mod.slug) ? ' done' : ''}`}
-                  >
-                    <CheckCircle2 size={15} aria-hidden="true" />
-                    <span>{mod.label}</span>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Quiz History */}
-          <div className="card" style={{ marginTop: 28 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 10 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <Award size={20} style={{ color: 'var(--color-emerald)' }} />
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 8 }}>
                 <h2 style={{ fontSize: '1.25rem' }}>Quiz History</h2>
+                <Button to="/quiz" variant="emerald" size="sm">Take Quiz</Button>
               </div>
-              <Button to="/quiz" variant="emerald" size="sm">Take Awareness Quiz</Button>
-            </div>
-            {quizHistory.length === 0 ? (
-              <p style={{ color: 'var(--text-muted)' }}>No quiz results saved yet.</p>
-            ) : (
-              <div className="comparison-table-wrap">
-                <table className="comparison-table">
-                  <thead>
-                    <tr>
-                      <th>Date</th>
-                      <th>Level</th>
-                      <th>Score</th>
-                      <th>Percentage</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {quizHistory.map((q) => (
-                      <tr key={q.id}>
-                        <td>{formatShortDate(q.completedAt)}</td>
-                        <td><span className="badge badge-mint">{q.quizLevel}</span></td>
-                        <td>{q.correctAnswers} / {q.totalQuestions}</td>
-                        <td><strong>{q.scorePercentage}%</strong></td>
+
+              {historyList.length === 0 ? (
+                <p style={{ color: 'var(--text-muted)' }}>No quiz attempts saved in this browser yet.</p>
+              ) : (
+                <div className="comparison-table-wrap">
+                  <table className="comparison-table">
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Correct</th>
+                        <th>Total</th>
+                        <th>Score %</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-
-          {/* Fitness Plans & Feedback History */}
-          <div className="grid-2" style={{ marginTop: 28, alignItems: 'start' }}>
-            <div className="card">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-                <h2 style={{ fontSize: '1.2rem' }}>Saved Fitness Plans</h2>
-                <Button to="/safe-fitness" variant="secondary" size="sm">Manage Plans</Button>
-              </div>
-              {plans.length === 0 ? (
-                <p style={{ color: 'var(--text-muted)' }}>No saved fitness plans yet.</p>
-              ) : (
-                plans.map((p) => (
-                  <div key={p.id} className="risk-effect-item" style={{ marginBottom: 10 }}>
-                    <strong>{p.planName}</strong>
-                    <p>{p.activities?.length || 0} activities scheduled</p>
-                  </div>
-                ))
-              )}
-            </div>
-
-            <div className="card">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <MessageSquare size={18} style={{ color: 'var(--color-emerald)' }} />
-                  <h2 style={{ fontSize: '1.2rem' }}>My Feedback History</h2>
+                    </thead>
+                    <tbody>
+                      {historyList.slice(0, 8).map((q) => (
+                        <tr key={q.id}>
+                          <td>{formatShortDate(q.completedAt)}</td>
+                          <td>{q.correctAnswers ?? q.correct}</td>
+                          <td>{q.totalQuestions ?? q.total}</td>
+                          <td><strong>{q.scorePercentage ?? q.percentage}%</strong></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
-                <Button to="/feedback" variant="secondary" size="sm">Submit Feedback</Button>
-              </div>
-              {feedbackList.length === 0 ? (
-                <p style={{ color: 'var(--text-muted)' }}>No feedback submitted from this account yet.</p>
-              ) : (
-                feedbackList.map((f) => (
-                  <div key={f.id} className="risk-effect-item" style={{ marginBottom: 10 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                      <span className="badge badge-mint">{f.category}</span>
-                      <strong>{f.rating} / 5</strong>
-                    </div>
-                    <p>{f.message}</p>
-                  </div>
-                ))
               )}
             </div>
           </div>

@@ -8,7 +8,7 @@ import {
   EyeOff,
   Lock,
   Mail,
-  ShieldCheck,
+  ShieldAlert,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { EMAIL_REGEX } from '../utils/authUtils';
@@ -16,7 +16,7 @@ import Button from '../components/Button';
 import BrandLogo from '../components/BrandLogo';
 
 export default function Login() {
-  const { isAuthenticated, isAdmin, login } = useAuth();
+  const { isAuthenticated, login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const redirectTo = location.state?.from || '/account';
@@ -24,6 +24,7 @@ export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -32,7 +33,7 @@ export default function Login() {
   }, [email, password]);
 
   if (isAuthenticated) {
-    return <Navigate to={isAdmin ? '/admin/dashboard' : '/account'} replace />;
+    return <Navigate to="/account" replace />;
   }
 
   const handleSubmit = async (e) => {
@@ -50,17 +51,13 @@ export default function Login() {
 
     setSubmitting(true);
     try {
-      const result = await login({ email: email.trim(), password });
+      const result = await login({ email: email.trim(), password, rememberMe });
       if (!result.ok) {
         setError(result.error);
         return;
       }
       toast.success(`Welcome back, ${result.user.fullName}!`);
-      if (result.user.role === 'ADMIN') {
-        navigate('/admin/dashboard', { replace: true });
-      } else {
-        navigate(redirectTo, { replace: true });
-      }
+      navigate(redirectTo, { replace: true });
     } finally {
       setSubmitting(false);
     }
@@ -71,15 +68,23 @@ export default function Login() {
       <div className="container auth-container">
         <div className="card auth-card">
           <div className="auth-card-head">
-            <Link to="/" aria-label="SteroidSafe Home" style={{ display: 'inline-flex', marginBottom: 18 }}>
+            <Link to="/" aria-label="SteroidSafe Home" style={{ display: 'inline-flex', marginBottom: 14 }}>
               <BrandLogo />
             </Link>
-            <span className="badge badge-mint" style={{ marginBottom: 12 }}>
-              <ShieldCheck size={13} aria-hidden="true" />
-              JWT HttpOnly Cookie Auth
+            <span className="badge badge-warning" style={{ marginBottom: 12 }}>
+              Frontend-Only Demo
             </span>
             <h1>Sign in to SteroidSafe</h1>
-            <p>Access your personalized dashboard, quiz history, and weekly fitness plans.</p>
+            <p>Access your browser-local dashboard, quiz history, and demo status.</p>
+          </div>
+
+          <div className="disclaimer-banner warning" style={{ marginBottom: 20 }}>
+            <ShieldAlert size={18} aria-hidden="true" />
+            <p>
+              <strong>Demonstration Only:</strong> This frontend-only login does{' '}
+              <strong>not</strong> provide real account security. Passwords are stored as salted
+              SHA-256 hashes (never plain text) inside this browser only.
+            </p>
           </div>
 
           {error && (
@@ -91,9 +96,7 @@ export default function Login() {
 
           <form onSubmit={handleSubmit} noValidate>
             <div className="form-group">
-              <label className="form-label" htmlFor="login-email">
-                Email Address
-              </label>
+              <label className="form-label" htmlFor="login-email">Email Address</label>
               <div className="input-icon-wrap">
                 <Mail size={18} className="input-icon-left" aria-hidden="true" />
                 <input
@@ -110,16 +113,14 @@ export default function Login() {
             </div>
 
             <div className="form-group">
-              <label className="form-label" htmlFor="login-password">
-                Password
-              </label>
+              <label className="form-label" htmlFor="login-password">Password</label>
               <div className="input-icon-wrap">
                 <Lock size={18} className="input-icon-left" aria-hidden="true" />
                 <input
                   id="login-password"
                   type={showPassword ? 'text' : 'password'}
                   className="form-control with-left-icon with-right-icon"
-                  placeholder="Enter your password"
+                  placeholder="Enter your demo password"
                   autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -137,31 +138,26 @@ export default function Login() {
             </div>
 
             <div className="auth-row-between">
-              <span style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-                Session stored via secure HttpOnly cookie
-              </span>
-              <Link to="/forgot-password" className="auth-link">
-                Forgot password?
-              </Link>
+              <label className="auth-checkbox">
+                <input
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                />
+                <span>Remember me</span>
+              </label>
+              <Link to="/forgot-password" className="auth-link">Forgot password?</Link>
             </div>
 
-            <Button
-              type="submit"
-              variant="primary"
-              size="lg"
-              disabled={submitting}
-              style={{ width: '100%', marginTop: 10 }}
-            >
+            <Button type="submit" variant="primary" size="lg" disabled={submitting} style={{ width: '100%', marginTop: 10 }}>
               {submitting ? 'Signing in...' : 'Login'}
               <ArrowRight size={17} aria-hidden="true" />
             </Button>
           </form>
 
           <p className="auth-footer-text">
-            Don&rsquo;t have an account yet?{' '}
-            <Link to="/register" className="auth-link">
-              Create an account
-            </Link>
+            Don&rsquo;t have a demo account?{' '}
+            <Link to="/register" className="auth-link">Create an account</Link>
           </p>
         </div>
       </div>

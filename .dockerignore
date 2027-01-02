@@ -1,8 +1,0 @@
-.git/
-frontend/
-docs/
-backend/target/
-backend/database/
-backend/.env
-*.md
-*.log

@@ -14,14 +14,14 @@ export default function Hero() {
         >
           <span className="eyebrow">
             <ShieldCheck size={14} aria-hidden="true" />
-            Health Awareness &amp; Safe Fitness
+            SteroidSafe • Health Awareness Platform
           </span>
           <h1>
             Build Strength. <span>Protect Your Health.</span>
           </h1>
           <p className="hero-desc">
-            Understand the risks of steroid misuse, challenge fitness misconceptions and discover
-            healthier ways to achieve your fitness goals.
+            Understand the risks of steroid misuse and discover healthier ways to achieve your
+            fitness goals.
           </p>
 
           <div className="hero-actions">
@@ -30,18 +30,18 @@ export default function Hero() {
               <ArrowRight size={18} aria-hidden="true" />
             </Button>
             <Button to="/quiz" variant="secondary" size="lg">
-              Test Your Knowledge
+              Take Awareness Quiz
             </Button>
           </div>
 
           <div className="hero-meta">
             <div className="hero-meta-item">
               <BookOpenCheck size={18} aria-hidden="true" />
-              Evidence-Informed Education
+              Evidence-Based Education
             </div>
             <div className="hero-meta-item">
               <Sparkles size={18} aria-hidden="true" />
-              100% Interactive &amp; Local
+              Interactive Quiz &amp; Safe Fitness
             </div>
           </div>
         </motion.div>
@@ -64,7 +64,7 @@ export default function Hero() {
             </div>
             <div>
               <strong>Train Smart. Stay Strong.</strong>
-              <span>Educational awareness for students, athletes &amp; gym-goers</span>
+              <span>Built for students, athletes &amp; gym enthusiasts</span>
             </div>
           </div>
         </motion.div>

@@ -8,7 +8,7 @@ export default function ProtectedRoute({ children }) {
   if (initializing) {
     return (
       <div className="container section" style={{ textAlign: 'center' }}>
-        <p style={{ color: 'var(--text-muted)' }}>Checking session&hellip;</p>
+        <p style={{ color: 'var(--text-muted)' }}>Checking local demo session&hellip;</p>
       </div>
     );
   }

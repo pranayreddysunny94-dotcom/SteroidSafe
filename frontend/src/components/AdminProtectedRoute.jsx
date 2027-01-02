@@ -1,19 +1,19 @@
 import { Navigate, useLocation } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAdminAuth } from '../context/AdminAuthContext';
 
 export default function AdminProtectedRoute({ children }) {
-  const { isAuthenticated, isAdmin, initializing } = useAuth();
+  const { isAdminAuthenticated, initializing } = useAdminAuth();
   const location = useLocation();
 
   if (initializing) {
     return (
       <div className="container section" style={{ textAlign: 'center' }}>
-        <p style={{ color: 'var(--text-muted)' }}>Verifying administrator access&hellip;</p>
+        <p style={{ color: 'var(--text-muted)' }}>Checking local demo admin session&hellip;</p>
       </div>
     );
   }
 
-  if (!isAuthenticated || !isAdmin) {
+  if (!isAdminAuthenticated) {
     return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />;
   }
 
